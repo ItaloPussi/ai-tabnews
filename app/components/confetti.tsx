@@ -26,7 +26,9 @@ export default function Confetti() {
 
       // Keep the decorative download and animation out of the initial load.
       if ("requestIdleCallback" in window) {
-        const id = window.requestIdleCallback(() => setReady(true), { timeout: 1000 });
+        const id = window.requestIdleCallback(() => setReady(true), {
+          timeout: 1000,
+        });
         cancelPending = () => window.cancelIdleCallback(id);
       } else {
         const id = setTimeout(() => setReady(true), 200);

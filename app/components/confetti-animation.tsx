@@ -5,7 +5,11 @@ import ConfettiEffect from "react-confetti";
 
 const colors = ["#a4f4c5", "#7ce7b1", "#f2cc8f", "#91a7ff", "#ffffff"];
 
-export default function ConfettiAnimation({ onComplete }: { onComplete: () => void }) {
+export default function ConfettiAnimation({
+  onComplete,
+}: {
+  onComplete: () => void;
+}) {
   const [dimensions, setDimensions] = useState({ width: 0, height: 0 });
 
   useEffect(() => {

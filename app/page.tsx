@@ -29,19 +29,27 @@ export default async function Home() {
       <div className="ambient ambient-two" aria-hidden="true" />
 
       <header className="topbar">
-        <a className="wordmark" href="https://www.tabnews.com.br/" aria-label="TabNews">
+        <a
+          className="wordmark"
+          href="https://www.tabnews.com.br/"
+          aria-label="TabNews"
+        >
           <span className="wordmark-mark">t</span>
           <span>tabnews</span>
         </a>
-        <span className="status"><span /> Rebuild in progress</span>
+        <span className="status">
+          <span /> Rebuild in progress
+        </span>
       </header>
 
       <section className="hero" aria-labelledby="hero-title">
-        <div className="eyebrow"><span className="eyebrow-line" /> A new chapter is taking shape</div>
+        <div className="eyebrow">
+          <span className="eyebrow-line" /> A new chapter is taking shape
+        </div>
         <h1 id="hero-title">
           We’re rebuilding
           <br />
-          <span>TabNews.</span>
+          <span className="hero-title-accent">TabNews.</span>
         </h1>
         <p className="intro">
           The place on the internet for people who work with technology—and want
@@ -50,10 +58,12 @@ export default async function Home() {
 
         <div className="progress-card">
           <div className="progress-topline">
-            <span className="progress-label"><span className="live-dot" /> Building something good</span>
+            <span className="progress-label">
+              <span className="live-dot" /> Building something good
+            </span>
             <span className="progress-code">01 / IN PROGRESS</span>
           </div>
-          <div className="progress-track" aria-label="Rebuild in progress">
+          <div className="progress-track" aria-hidden="true">
             <span />
           </div>
           <div className="progress-bottomline">
@@ -68,20 +78,32 @@ export default async function Home() {
       </section>
 
       <aside className="community-card" aria-label="TabNews community size">
-        <span className="community-icon" aria-hidden="true">✳</span>
+        <span className="community-icon" aria-hidden="true">
+          ✳
+        </span>
         <div>
           <span className="community-label">A community of ideas</span>
           <p className="community-count">
             {contentCount === null ? "—" : contentCount.toLocaleString("en-US")}
           </p>
-          <span className="community-caption">published contents on TabNews</span>
+          <span className="community-caption">
+            published contents on TabNews
+          </span>
         </div>
-        <span className="card-arrow" aria-hidden="true">↗</span>
+        <span className="card-arrow" aria-hidden="true">
+          ↗
+        </span>
       </aside>
 
       <footer className="footer">
-        <span>© <a href="https://www.tabnews.com.br/">TabNews</a> · Independent rebuild project</span>
-        <a href="https://github.com/ItaloPussi/ai-tabnews" className="repo-link">
+        <span>
+          © <a href="https://www.tabnews.com.br/">TabNews</a> · Independent
+          rebuild project
+        </span>
+        <a
+          href="https://github.com/ItaloPussi/ai-tabnews"
+          className="repo-link"
+        >
           View the repository <span aria-hidden="true">↗</span>
         </a>
       </footer>
