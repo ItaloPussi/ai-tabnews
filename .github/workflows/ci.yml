@@ -1,0 +1,22 @@
+name: CI
+
+on: pull_request
+
+permissions:
+  contents: read
+
+jobs:
+  biome:
+    name: Biome
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Set up Biome
+        uses: biomejs/setup-biome@v2
+
+      - name: Run Biome checks
+        run: biome ci .
