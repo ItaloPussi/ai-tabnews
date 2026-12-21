@@ -73,3 +73,5 @@ npm run build
 Vitest starts a temporary Next.js production server. It checks the homepage message, the 404 response for `/xyz`, and the status API against a live PostgreSQL connection.
 
 Run `npm test` to repeat the checks against the existing build. Run `npm run build` again after changing the app. To serve the production build, supply the same `POSTGRES_*` variables in the server environment and run `npm start`.
+
+Vercel runs `next build` for deployments. GitHub Actions runs the full test suite against its own PostgreSQL service, so deployment builds do not need a test database. The deployed status API still needs the `POSTGRES_*` variables at runtime.
