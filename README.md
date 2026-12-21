@@ -44,6 +44,12 @@ docker compose exec postgres psql -U tabnews -d tabnews
 
 Run `docker compose down` to stop the database. The `tabnews_pgdata` volume keeps your data across container replacements. Keep the matching `.env.development` file, which Git ignores. Changing the file alone won't update the password of an existing database.
 
+## Database connection
+
+The app and E2E tests prefer a nonempty `DATABASE_URL` at startup. When it is unset or blank, they use the individual `POSTGRES_*` variables shown above.
+
+For Vercel previews, set `DATABASE_URL` to the Neon PostgreSQL connection string and redeploy. URL connections use TLS with certificate verification by default. Explicit SSL options in the URL take precedence. For a local Docker database without TLS, append `?sslmode=disable` to its URL or use the individual variables.
+
 ## Status API
 
 With PostgreSQL and the development server running, request [GET /api/v1/status](http://localhost:3000/api/v1/status). The JSON response includes a UTC `timestamp` and two sets of connection metrics.
@@ -72,6 +78,6 @@ npm run build
 
 Vitest starts a temporary Next.js production server. It checks the homepage message, the 404 response for `/xyz`, and the status API against a live PostgreSQL connection.
 
-Run `npm test` to repeat the checks against the existing build. Run `npm run build` again after changing the app. To serve the production build, supply the same `POSTGRES_*` variables in the server environment and run `npm start`.
+Run `npm test` to repeat the checks against the existing build. Run `npm run build` again after changing the app. To serve the production build, configure the database connection in the server environment and run `npm start`.
 
-Vercel runs `next build` for deployments. GitHub Actions runs the full test suite against its own PostgreSQL service, so deployment builds do not need a test database. The deployed status API still needs the `POSTGRES_*` variables at runtime.
+Vercel runs `next build` for deployments. GitHub Actions tests both connection methods against its own PostgreSQL service, so deployment builds do not need a test database. The deployed status API still needs a database connection at runtime.
