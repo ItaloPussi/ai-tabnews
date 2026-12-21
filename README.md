@@ -15,7 +15,7 @@ Open [http://localhost:3000](http://localhost:3000). Edit `app/page.tsx` to chan
 
 ## Local PostgreSQL
 
-PostgreSQL 19.0 runs in Docker and listens only on `127.0.0.1:5432`. The database and user are both named `tabnews`.
+PostgreSQL 19.0 runs in Docker and requires TLS for TCP connections on `127.0.0.1:5432`. The database and user are both named `tabnews`.
 
 For a fresh database, create the external Docker volume and generate local credentials once. The shell will refuse to overwrite an existing `.env.development`.
 
@@ -31,18 +31,32 @@ POSTGRES_PORT=5432
 POSTGRES_DB=tabnews
 POSTGRES_USER=tabnews
 POSTGRES_PASSWORD=$password
+POSTGRES_SSLROOTCERT=.postgres-tls/server.crt
 EOF
 )
 ```
 
-Start PostgreSQL and open a SQL shell with
+For an existing database, keep your credentials and add `POSTGRES_SSLROOTCERT=.postgres-tls/server.crt` to `.env.development`. Start PostgreSQL before starting the app.
 
 ```sh
 docker compose up -d --wait
-docker compose exec postgres psql -U tabnews -d tabnews
+```
+
+Compose generates a self-signed development certificate on first start and renews it at startup during the last week of its validity. The private key stays in `tabnews_pgdata`. Only the public certificate is copied to the Git-ignored `.postgres-tls/` directory. Restart the app after certificate renewal.
+
+Open a verified TLS session with
+
+```sh
+docker compose exec postgres psql "host=127.0.0.1 user=tabnews dbname=tabnews sslmode=verify-full sslrootcert=/certs/server.crt"
 ```
 
 Run `docker compose down` to stop the database. The `tabnews_pgdata` volume keeps your data across container replacements. Keep the matching `.env.development` file, which Git ignores. Changing the file alone won't update the password of an existing database.
+
+## Database connection
+
+The app and E2E tests prefer a nonempty `DATABASE_URL` at startup. When it is unset or blank, they use the individual `POSTGRES_*` variables shown above.
+
+For Vercel previews, set `DATABASE_URL` to the Neon PostgreSQL connection string and redeploy. URL connections use TLS with certificate verification by default. Explicit SSL options in the URL take precedence. For the local Docker database, append `?sslmode=verify-full&sslrootcert=.postgres-tls/server.crt` to the URL to trust its certificate.
 
 ## Status API
 
@@ -63,7 +77,7 @@ This generates Next.js route types and runs TypeScript in strict mode. Next.js m
 
 ## Production build and route tests
 
-Start the local database before building. The tests load `.env.development` when present. CI supplies its own PostgreSQL service and environment variables.
+Start the local database before building. The tests load `.env.development` when present. CI starts the same Compose configuration on a fresh volume.
 
 ```sh
 docker compose up -d --wait
@@ -72,6 +86,6 @@ npm run build
 
 Vitest starts a temporary Next.js production server. It checks the homepage message, the 404 response for `/xyz`, and the status API against a live PostgreSQL connection.
 
-Run `npm test` to repeat the checks against the existing build. Run `npm run build` again after changing the app. To serve the production build, supply the same `POSTGRES_*` variables in the server environment and run `npm start`.
+Run `npm test` to repeat the checks against the existing build. Run `npm run build` again after changing the app. To serve the production build, configure the database connection in the server environment and run `npm start`.
 
-Vercel runs `next build` for deployments. GitHub Actions runs the full test suite against its own PostgreSQL service, so deployment builds do not need a test database. The deployed status API still needs the `POSTGRES_*` variables at runtime.
+Vercel runs `next build` for deployments. GitHub Actions tests both connection methods against its own PostgreSQL service, so deployment builds do not need a test database. The deployed status API still needs a database connection at runtime.

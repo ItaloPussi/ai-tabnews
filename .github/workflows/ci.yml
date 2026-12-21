@@ -24,20 +24,6 @@ jobs:
   test:
     name: Build and test routes
     runs-on: ubuntu-latest
-    services:
-      postgres:
-        image: postgres:19.0
-        env:
-          POSTGRES_USER: tabnews
-          POSTGRES_PASSWORD: ci-only
-          POSTGRES_DB: tabnews
-        ports:
-          - 5432:5432
-        options: >-
-          --health-cmd "pg_isready -h 127.0.0.1 -U tabnews -d tabnews"
-          --health-interval 5s
-          --health-timeout 3s
-          --health-retries 10
     steps:
       - name: Check out repository
         uses: actions/checkout@v7
@@ -53,11 +39,28 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      - name: Start PostgreSQL with verified TLS
+        run: |
+          docker volume create tabnews_pgdata
+          cat > .env.development <<EOF
+          POSTGRES_HOST=127.0.0.1
+          POSTGRES_PORT=5432
+          POSTGRES_USER=tabnews
+          POSTGRES_PASSWORD=ci-only
+          POSTGRES_DB=tabnews
+          POSTGRES_SSLROOTCERT=.postgres-tls/server.crt
+          EOF
+          docker compose up -d --wait
+
       - name: Build Next.js and run Vitest
-        env:
-          POSTGRES_HOST: 127.0.0.1
-          POSTGRES_PORT: 5432
-          POSTGRES_USER: tabnews
-          POSTGRES_PASSWORD: ci-only
-          POSTGRES_DB: tabnews
         run: npm run build
+
+      - name: Verify DATABASE_URL takes precedence over POSTGRES_PORT
+        env:
+          DATABASE_URL: postgres://tabnews:ci-only@127.0.0.1:5432/tabnews?sslmode=verify-full&sslrootcert=.postgres-tls/server.crt
+          POSTGRES_PORT: 1
+        run: npm test
+
+      - name: Stop PostgreSQL
+        if: always()
+        run: docker compose down

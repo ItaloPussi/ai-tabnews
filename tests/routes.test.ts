@@ -6,6 +6,7 @@ import next from "next";
 import { parse } from "node-html-parser";
 import { Client } from "pg";
 import { beforeAll, expect, test } from "vitest";
+import { getDatabaseConfig } from "../lib/database-config";
 
 let baseUrl: string;
 
@@ -47,15 +48,13 @@ test("GET /xyz returns 404", async () => {
 });
 
 test("GET /api/v1/status reports live PostgreSQL and pool metrics", async () => {
-  const client = new Client({
-    host: process.env.POSTGRES_HOST,
-    port: Number(process.env.POSTGRES_PORT),
-    user: process.env.POSTGRES_USER,
-    password: process.env.POSTGRES_PASSWORD,
-    database: process.env.POSTGRES_DB,
-  });
+  const client = new Client(getDatabaseConfig());
   await client.connect();
   try {
+    const tls = await client.query(
+      "SELECT ssl FROM pg_stat_ssl WHERE pid = pg_backend_pid()",
+    );
+    expect(tls.rows[0].ssl).toBe(true);
     const version = await client.query("SHOW server_version");
     const limit = await client.query("SHOW max_connections");
     const startedAt = Date.now();
