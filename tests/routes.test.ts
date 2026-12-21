@@ -1,13 +1,19 @@
 import { once } from "node:events";
+import { existsSync } from "node:fs";
 import { createServer } from "node:http";
 import type { AddressInfo } from "node:net";
 import next from "next";
 import { parse } from "node-html-parser";
+import { Client } from "pg";
 import { beforeAll, expect, test } from "vitest";
 
 let baseUrl: string;
 
 beforeAll(async () => {
+  if (existsSync(".env.development")) {
+    process.loadEnvFile(".env.development");
+  }
+
   const app = next({ dev: false });
   await app.prepare();
 
@@ -38,4 +44,42 @@ test("GET / returns 200 and shows the rebuilding message", async () => {
 test("GET /xyz returns 404", async () => {
   const response = await fetch(`${baseUrl}/xyz`, { redirect: "manual" });
   expect(response.status).toBe(404);
+});
+
+test("GET /api/v1/status reports live PostgreSQL and pool metrics", async () => {
+  const client = new Client({
+    host: process.env.POSTGRES_HOST,
+    port: Number(process.env.POSTGRES_PORT),
+    user: process.env.POSTGRES_USER,
+    password: process.env.POSTGRES_PASSWORD,
+    database: process.env.POSTGRES_DB,
+  });
+  await client.connect();
+  try {
+    const version = await client.query("SHOW server_version");
+    const limit = await client.query("SHOW max_connections");
+    const startedAt = Date.now();
+    const response = await fetch(`${baseUrl}/api/v1/status`, {
+      redirect: "manual",
+    });
+    expect(response.status).toBe(200);
+    expect(response.headers.get("content-type")).toContain("application/json");
+
+    const { timestamp, database, pool } = await response.json();
+    expect(Date.parse(timestamp)).toBeGreaterThanOrEqual(startedAt);
+    expect(Date.parse(timestamp)).toBeLessThanOrEqual(Date.now());
+    expect(database.version).toBe(version.rows[0].server_version.split(" ")[0]);
+    expect(database.max_connections).toBe(
+      Number(limit.rows[0].max_connections),
+    );
+    expect(pool.max_connections).toBe(10);
+    expect(pool.current_connections).toBeGreaterThanOrEqual(1);
+    expect(pool.current_connections).toBeLessThanOrEqual(pool.max_connections);
+    // The test client is connected to PostgreSQL outside the app's pool.
+    expect(database.current_connections).toBeGreaterThan(
+      pool.current_connections,
+    );
+  } finally {
+    await client.end();
+  }
 });
