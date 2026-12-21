@@ -1,15 +1,21 @@
 services:
   postgres:
     image: postgres:19.0
+    entrypoint: ["/bin/sh", "/etc/tabnews/start.sh"]
     env_file: .env.development
     ports:
       - "127.0.0.1:5432:5432"
     volumes:
       - tabnews_pgdata:/var/lib/postgresql
+      - ./infra/postgres:/etc/tabnews:ro
+      - ./.postgres-tls:/certs
     healthcheck:
       test:
         - CMD-SHELL
-        - pg_isready -h 127.0.0.1 -U "$$POSTGRES_USER" -d "$$POSTGRES_DB"
+        - >-
+          PGSSLMODE=verify-full PGSSLROOTCERT=/certs/server.crt
+          PGPASSWORD="$$POSTGRES_PASSWORD"
+          psql -X -w -h 127.0.0.1 -U "$$POSTGRES_USER" -d "$$POSTGRES_DB" -c 'SELECT 1'
       interval: 5s
       timeout: 3s
       retries: 10

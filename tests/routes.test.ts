@@ -51,6 +51,10 @@ test("GET /api/v1/status reports live PostgreSQL and pool metrics", async () => 
   const client = new Client(getDatabaseConfig());
   await client.connect();
   try {
+    const tls = await client.query(
+      "SELECT ssl FROM pg_stat_ssl WHERE pid = pg_backend_pid()",
+    );
+    expect(tls.rows[0].ssl).toBe(true);
     const version = await client.query("SHOW server_version");
     const limit = await client.query("SHOW max_connections");
     const startedAt = Date.now();
