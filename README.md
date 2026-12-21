@@ -1,30 +1,32 @@
 # TabNews
 
-A minimal Next.js application using TypeScript and the [App Router](https://nextjs.org/docs/app/getting-started/installation). The home page displays **Hello TabNews**.
+A minimal Next.js application using TypeScript and the [App Router](https://nextjs.org/docs/app/getting-started/installation). The home page displays **We’re rebuilding TabNews.**
 
-Requires Node.js 20.9 or newer and Bun.
+Use Node.js 20.19+, 22.12+, or 24+ with npm.
 
-Install dependencies and start the development server:
+## Development
 
 ```sh
-bun install --no-save
-rm -f bun.lock
-bun run dev
+npm ci
+npm run dev
 ```
 
 Open [http://localhost:3000](http://localhost:3000). Edit `app/page.tsx` to change the page, `app/layout.tsx` for the shared layout and metadata, and `app/globals.css` for styles.
 
-Check types:
+## Type checking
 
 ```sh
-bun run typecheck
+npm run typecheck
 ```
 
 This generates Next.js route types and runs TypeScript in strict mode. Next.js manages `next-env.d.ts`; it and the TypeScript build cache are ignored by Git.
 
-Build and run for production:
+## Production build and route tests
 
 ```sh
-bun run build
-bun run start
+npm run build
 ```
+
+The build runs Vitest against a temporary local Next.js production server. It fails if `/` does not return 200 with the two-line rebuilding message or if `/xyz` does not return 404.
+
+Run `npm test` to repeat the checks against the existing build. Run `npm run build` again after changing the app. To serve the production build, run `npm start`.
