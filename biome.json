@@ -24,12 +24,17 @@
   "linter": {
     "domains": {
       "next": "recommended",
-      "react": "recommended"
+      "react": "recommended",
+      "test": "recommended"
     },
     "rules": {
       "preset": "recommended",
       "performance": {
         "noSyncScripts": "error"
+      },
+      "suspicious": {
+        "noFocusedTests": "error",
+        "noSkippedTests": "error"
       }
     }
   }

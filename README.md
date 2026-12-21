@@ -13,6 +13,46 @@ npm run dev
 
 Open [http://localhost:3000](http://localhost:3000). Edit `app/page.tsx` to change the page, `app/layout.tsx` for the shared layout and metadata, and `app/globals.css` for styles.
 
+## Local PostgreSQL
+
+PostgreSQL 19.0 runs in Docker and listens only on `127.0.0.1:5432`. The database and user are both named `tabnews`.
+
+For a fresh database, create the external Docker volume and generate local credentials once. The shell will refuse to overwrite an existing `.env.development`.
+
+```sh
+docker volume create tabnews_pgdata
+(
+  umask 077
+  set -C
+  password=$(node -p "require('node:crypto').randomBytes(48).toString('base64url')") || exit 1
+  cat > .env.development <<EOF
+POSTGRES_HOST=127.0.0.1
+POSTGRES_PORT=5432
+POSTGRES_DB=tabnews
+POSTGRES_USER=tabnews
+POSTGRES_PASSWORD=$password
+EOF
+)
+```
+
+Start PostgreSQL and open a SQL shell with
+
+```sh
+docker compose up -d --wait
+docker compose exec postgres psql -U tabnews -d tabnews
+```
+
+Run `docker compose down` to stop the database. The `tabnews_pgdata` volume keeps your data across container replacements. Keep the matching `.env.development` file, which Git ignores. Changing the file alone won't update the password of an existing database.
+
+## Status API
+
+With PostgreSQL and the development server running, request [GET /api/v1/status](http://localhost:3000/api/v1/status). The JSON response includes a UTC `timestamp` and two sets of connection metrics.
+
+- `database.version` is the PostgreSQL version. `database.max_connections` is the server-wide limit, and `database.current_connections` counts open client sessions for the configured database.
+- `pool.max_connections` is the limit for the responding Next.js process. `pool.current_connections` includes both active and idle clients in that pool.
+
+If PostgreSQL is unavailable, the route returns HTTP 503.
+
 ## Type checking
 
 ```sh
@@ -23,10 +63,13 @@ This generates Next.js route types and runs TypeScript in strict mode. Next.js m
 
 ## Production build and route tests
 
+Start the local database before building. The tests load `.env.development` when present. CI supplies its own PostgreSQL service and environment variables.
+
 ```sh
+docker compose up -d --wait
 npm run build
 ```
 
-The build runs Vitest against a temporary local Next.js production server. It fails if `/` does not return 200 with the two-line rebuilding message or if `/xyz` does not return 404.
+Vitest starts a temporary Next.js production server. It checks the homepage message, the 404 response for `/xyz`, and the status API against a live PostgreSQL connection.
 
-Run `npm test` to repeat the checks against the existing build. Run `npm run build` again after changing the app. To serve the production build, run `npm start`.
+Run `npm test` to repeat the checks against the existing build. Run `npm run build` again after changing the app. To serve the production build, supply the same `POSTGRES_*` variables in the server environment and run `npm start`.
