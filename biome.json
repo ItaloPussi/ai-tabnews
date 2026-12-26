@@ -24,8 +24,10 @@
   "linter": {
     "domains": {
       "next": "recommended",
+      "project": "recommended",
       "react": "recommended",
-      "test": "recommended"
+      "test": "recommended",
+      "types": "recommended"
     },
     "rules": {
       "preset": "recommended",
