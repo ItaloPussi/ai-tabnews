@@ -16,6 +16,10 @@ npm run lint -- --write # Apply safe lint fixes
 npm run format # Apply formatting
 ```
 
+## Branches
+
+Before making changes, create and switch to a new branch from an up-to-date `main`. If you're already on a branch for the task, continue working there.
+
 ## End-to-end tests
 
 Every route must have an end-to-end test that sends an HTTP request to the running Next.js server and verifies the response. For routes that use a database, exercise real PostgreSQL through the route and verify the relevant data or effects. Do not mock the server or database in these tests.

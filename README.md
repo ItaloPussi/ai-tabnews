@@ -2,7 +2,7 @@
 
 A minimal Next.js application using TypeScript and the [App Router](https://nextjs.org/docs/app/getting-started/installation). The home page displays **We’re rebuilding TabNews.**
 
-Use Node.js 20.19+, 22.12+, or 24+ with npm.
+Use Node.js 26.x with npm. If you use nvm, run `nvm install` from the project root to install and select the version in `.nvmrc`.
 
 ## Development
 
